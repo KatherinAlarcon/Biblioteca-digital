@@ -58,7 +58,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Manchas decorativas suaves, al estilo "blob" azul */
 .sello-fondo {
   position: fixed;
   inset: 0;
@@ -194,7 +193,6 @@ a { color: inherit; }
   .diseno-catalogo { grid-template-columns: 1fr; }
 }
 
-/* ---- Sidebar de géneros ---- */
 .panel-generos {
   background: var(--blanco);
   border: 1px solid var(--borde);
@@ -438,7 +436,6 @@ input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
 }
 .ficha-libro:hover { transform: translateY(-4px); box-shadow: var(--sombra-flotante); }
 
-/* Guiño al catálogo físico: la "perforación" de una ficha de archivo */
 .ficha-libro::before {
   content: "";
   position: absolute;
@@ -646,18 +643,100 @@ input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
 }
 
 /* ===========================================================
-   Pie
+   Responsivo — ajustes para teléfono y computador
    =========================================================== */
-.pie {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: var(--texto-tenue);
-  padding: 1.5rem 1rem 2.2rem;
+
+/* ---- Computador / pantallas grandes:*/
+@media (min-width: 641px) {
+  .modal__ficha {
+    width: min(640px, 92vw);
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .punto, .ficha-libro { animation: none; transition: none; }
+/* ---- Tablet / pantallas medianas (≤860px) */
+@media (max-width: 860px) {
+  .columna-lateral {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .lista-generos {
+    max-height: 240px;
+    overflow-y: auto;
+  }
+}
+
+/* ---- Teléfono (≤640px) ---- */
+@media (max-width: 640px) {
+  .cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.6rem 1.2rem 1.2rem;
+  }
+
+  .cabecera__estado {
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .contenedor {
+    padding: 1rem 0.9rem 3rem;
+  }
+
+  .diseno-catalogo {
+    gap: 1rem;
+  }
+
+  .panel-catalogo,
+  .panel-generos {
+    padding: 1.1rem 0.9rem;
+  }
+
+  .consultas {
+    flex-direction: column;
+  }
+  .ficha-consulta {
+    justify-content: center;
+  }
+
+  .subformulario {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .subformulario input[type="text"] {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .subformulario .boton {
+    width: 100%;
+  }
+
+  .panel-resultados__cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .rejilla-fichas {
+    grid-template-columns: 1fr;
+  }
+
+  .modal__ficha {
+    width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+    padding: 1.4rem 1.1rem;
+  }
+}
+
+/* ---- Teléfonos muy pequeños (≤380px) ---- */
+@media (max-width: 380px) {
+  .cabecera__marca h1 {
+    font-size: 1.6rem;
+  }
+  .ficha-libro__acciones {
+    flex-direction: column;
+  }
 }
