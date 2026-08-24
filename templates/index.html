@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca Digital · Catálogo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sello-fondo" aria-hidden="true">BIBLIOTECA · DIGITAL · CONTEXTO 11 · </div>
+
+<header class="cabecera">
+  <div class="cabecera__marca">
+    <span class="cabecera__ficha"></span>
+    <h1>Biblioteca&nbsp;Digital</h1>
+    <p class="cabecera__lema">Proyecto creado por: Maria Fernanda Angarita, Maria Camila Figueredo, Juan David Fernandez, Rafael Cristancho y Katherin Alarcon  </p>
+  </div>
+  <div class="cabecera__estado" id="estado-conexion">
+    <span class="punto" id="punto-estado"></span>
+    <span id="texto-estado">Consultando MongoDB Atlas…</span>
+  </div>
+</header>
+
+<main class="contenedor">
+  <div class="diseno-catalogo">
+
+    <div class="columna-lateral">
+      <button class="boton boton--marca boton--bloque" id="btn-nuevo-libro">＋ Agregar libro</button>
+
+      <aside class="panel-generos" aria-label="Lista de géneros">
+        <div class="panel-generos__etiqueta">Géneros <span class="pista">(elige varios)</span></div>
+        <div class="lista-generos" id="lista-generos">
+          <button class="genero-item genero-item--activo" id="genero-todos" data-genero="">
+            <span>Todos</span>
+          </button>
+          <p class="lista-generos__cargando" id="generos-cargando">Cargando géneros…</p>
+        </div>
+      </aside>
+
+      <aside class="panel-generos" aria-label="Lista de idiomas">
+        <div class="panel-generos__etiqueta">Idiomas <span class="pista">(elige varios)</span></div>
+        <div class="lista-generos" id="lista-idiomas">
+          <button class="genero-item genero-item--activo" id="idioma-todos" data-idioma="">
+            <span>Todos</span>
+          </button>
+          <p class="lista-generos__cargando" id="idiomas-cargando">Cargando idiomas…</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="columna-principal">
+
+      <section class="panel-catalogo" aria-label="Cajón del catálogo">
+        <div class="panel-catalogo__etiqueta">Cajón de consultas</div>
+
+        <div class="consultas">
+          <button class="ficha-consulta ficha-consulta--activa" data-consulta="todos">
+            <span class="ficha-consulta__num">01</span>
+            <span>Todos los libros</span>
+          </button>
+          <button class="ficha-consulta" data-consulta="palabra-clave">
+            <span class="ficha-consulta__num">02</span>
+            <span>Palabra clave</span>
+          </button>
+          <button class="ficha-consulta" data-consulta="premio">
+            <span class="ficha-consulta__num">03</span>
+            <span>Buscar por premio</span>
+          </button>
+        </div>
+
+        <div class="subformulario" id="sub-palabra-clave" hidden>
+          <input type="text" id="input-palabra-clave" placeholder="Ej: futuro, magia, imperio…">
+        </div>
+
+        <div class="subformulario" id="sub-premio" hidden>
+          <input type="text" id="input-premio" placeholder="Ej: Premio Hugo">
+          <span class="subformulario__resultado" id="resultado-conteo-premio"></span>
+        </div>
+
+        <div class="subformulario" id="sub-texto">
+          <input type="text" id="input-texto" placeholder="Buscar por título…">
+          <button class="boton boton--fantasma" id="btn-limpiar">Limpiar</button>
+        </div>
+      </section>
+
+      <section class="panel-resultados">
+        <div class="panel-resultados__cabecera">
+          <h2 id="titulo-resultados">Todos los libros</h2>
+          <span class="conteo" id="conteo-resultados">Resultados encontrados: 0</span>
+        </div>
+        <div class="rejilla-fichas" id="rejilla-fichas">
+          <p class="mensaje-vacio" id="mensaje-vacio">Cargando catálogo…</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<!-- Modal para crear / editar libro -->
+<div class="modal" id="modal-libro" hidden>
+  <div class="modal__ficha">
+    <button class="modal__cerrar" id="btn-cerrar-modal" aria-label="Cerrar">×</button>
+    <h3 id="modal-titulo">Nueva ficha bibliográfica</h3>
+    <form id="form-libro">
+      <input type="hidden" id="libro-id">
+
+      <label>Título *
+        <input type="text" id="campo-titulo" required>
+      </label>
+
+      <div class="grid-2">
+        <label>Autores <span class="pista">separados por coma</span>
+          <input type="text" id="campo-autores" placeholder="Isaac Asimov, ...">
+        </label>
+        <label>Año de publicación
+          <input type="number" id="campo-anio" placeholder="1965">
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label>Géneros <span class="pista">separados por coma</span>
+          <input type="text" id="campo-generos" placeholder="ciencia ficción, aventura">
+        </label>
+        <label>Idiomas <span class="pista">separados por coma</span>
+          <input type="text" id="campo-idiomas" placeholder="español, inglés">
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label>Palabras clave <span class="pista">separadas por coma</span>
+          <input type="text" id="campo-palabras-clave" placeholder="futuro, imperio">
+        </label>
+        <label>Premios <span class="pista">separados por coma</span>
+          <input type="text" id="campo-premios" placeholder="Premio Hugo">
+        </label>
+      </div>
+
+      <fieldset class="fieldset-editorial">
+        <legend>Características editoriales</legend>
+        <div class="grid-3">
+          <label>Editorial
+            <input type="text" id="campo-editorial" placeholder="Chilton Books">
+          </label>
+          <label>Páginas
+            <input type="number" id="campo-paginas" placeholder="688">
+          </label>
+          <label>Formato
+            <input type="text" id="campo-formato" placeholder="tapa dura">
+          </label>
+        </div>
+      </fieldset>
+
+      <p class="form-error" id="form-error" hidden></p>
+
+      <div class="modal__acciones">
+        <button type="button" class="boton boton--fantasma" id="btn-cancelar">Cancelar</button>
+        <button type="submit" class="boton boton--marca">Guardar ficha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
